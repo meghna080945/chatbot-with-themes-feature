@@ -48,12 +48,44 @@ This document describes the frontend enhancements made to the Course Materials A
   - Focus states with ring outline for keyboard navigation
   - Smooth transitions (0.2s ease) for all interactive elements
 
-### 3. UI/UX Improvements
+### 3. Dark/Light Theme Switcher
+**File: `frontend/index.html`**
+- Added a "THEME" toggle button in the sidebar below the New Chat button
+- Button features sun/moon icons that change based on current theme
+- Positioned for easy access to quickly switch between themes
+
+**File: `frontend/script.js`**
+- Implemented `initializeTheme()` function that:
+  - Checks localStorage for saved theme preference
+  - Falls back to system preference if no saved theme exists
+  - Applies the theme on page load for instant theme application
+- Implemented `toggleTheme()` function that:
+  - Switches between light and dark themes
+  - Saves the preference to localStorage for persistence
+- Added system theme change listener that respects user's manual preference
+
+**File: `frontend/style.css`**
+- Created comprehensive theme system with CSS variables:
+  - **Light Theme (default)**: Clean, bright interface with blue accents
+  - **Dark Theme**: Dark mode with enhanced contrast and muted colors
+- Theme-specific variables include:
+  - Background colors (surface, hover states)
+  - Text colors (primary, secondary)
+  - Border and shadow colors
+  - Message bubble colors
+- Styled the theme toggle button with:
+  - Icon rotation animation on hover (20deg)
+  - Dynamic icon display (sun for light mode, moon for dark mode)
+  - Consistent styling matching other sidebar buttons
+  - Smooth transitions for theme changes
+
+### 4. UI/UX Improvements
 - **Spacing**: Improved padding and gaps throughout source display
 - **Visual Hierarchy**: Sources are more prominent and easier to scan
 - **Interactivity**: Clear visual feedback on hover and focus states
+- **Theme Support**: Seamless light/dark mode switching with persistent preferences
 - **Accessibility**:
-  - Proper ARIA labels on new chat button
+  - Proper ARIA labels on new chat button and theme toggle
   - Keyboard-accessible focus states
   - Screen reader friendly link structure
 - **Responsive Design**: All changes maintain responsive behavior
@@ -71,6 +103,26 @@ async function handleNewChat() {
     chatInput.focus();
 }
 
+// Theme initialization and switching
+function initializeTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const defaultTheme = prefersDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', defaultTheme);
+        localStorage.setItem('theme', defaultTheme);
+    }
+}
+
+function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+}
+
 // Enhanced source formatting with links
 const formattedSources = sources.map(source => {
     // Handles both string (old) and object (new) formats
@@ -80,6 +132,14 @@ const formattedSources = sources.map(source => {
 
 ### CSS Enhancements
 - **New Chat Button**: Clean, minimal design with hover states
+- **Theme Toggle Button**:
+  - Icon rotation animation on hover
+  - Conditional icon display using CSS selectors
+  - Smooth color transitions
+- **Theme Variables**:
+  - Light theme: `--background: #f8fafc`, `--text-primary: #0f172a`
+  - Dark theme: `--background: #0f172a`, `--text-primary: #f1f5f9`
+  - Applied via `[data-theme="dark"]` attribute selector
 - **Source Cards**:
   - Border: `1px solid var(--border-color)`
   - Hover: `border-color: var(--primary-color)`
@@ -87,19 +147,22 @@ const formattedSources = sources.map(source => {
   - SVG icon with `transform: translateX(2px)` animation
 
 ### Cache Busting
-- Updated CSS version from `?v=9` to `?v=10` in `index.html`
+- Updated CSS and JS versions from `?v=10` to `?v=11` in `index.html`
 
 ## User Benefits
 1. **Easy Session Reset**: Users can quickly start a new conversation without refreshing
-2. **Clickable Sources**: Direct access to source materials with one click
-3. **Better Visual Feedback**: Clear indication of interactive elements
-4. **Improved Accessibility**: Keyboard navigation and screen reader support
-5. **Professional Look**: Polished, modern UI with smooth interactions
+2. **Personalized Theme**: Choose between light and dark modes based on preference or environment
+3. **Persistent Preferences**: Theme choice is saved and remembered across sessions
+4. **System Integration**: Automatically detects system dark mode preference on first visit
+5. **Clickable Sources**: Direct access to source materials with one click
+6. **Better Visual Feedback**: Clear indication of interactive elements
+7. **Improved Accessibility**: Keyboard navigation and screen reader support
+8. **Professional Look**: Polished, modern UI with smooth interactions and theme transitions
 
 ## Files Modified
-- `frontend/index.html` - Added new chat button structure
-- `frontend/script.js` - Implemented new chat functionality and enhanced source rendering
-- `frontend/style.css` - Styled new chat button and source cards with hover effects
+- `frontend/index.html` - Added new chat button, theme toggle button, and updated cache busting versions
+- `frontend/script.js` - Implemented new chat functionality, theme switching logic, and enhanced source rendering
+- `frontend/style.css` - Added theme variables, styled theme toggle and new chat buttons, and source cards with hover effects
 
 ## Backwards Compatibility
 The source display enhancement maintains backwards compatibility:
